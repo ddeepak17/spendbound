@@ -97,7 +97,7 @@ export function InvoiceInput({ onProcess, disabled, stage = "idle" }: Props) {
 
   return (
     <Card className="overflow-hidden border-primary/15 shadow-[0_1px_4px_0_rgb(0_0_0/0.06),0_2px_6px_-1px_rgb(0_0_0/0.06)]">
-      <div className="h-[2px] bg-gradient-to-r from-emerald-500/50 via-sky-500/40 to-violet-500/50" />
+      <div className="h-[2px] bg-gradient-to-r from-foreground/20 via-foreground/8 to-foreground/20" />
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>

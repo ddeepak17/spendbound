@@ -282,11 +282,11 @@ export default function Home() {
     <main className="min-h-screen">
       <header className="border-b bg-card">
         <div className="mx-auto max-w-4xl px-6 sm:px-8 py-8 sm:py-10">
-          <div className="flex items-center gap-3 mb-1.5">
-            <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight">
+          <div className="flex items-center gap-3 mb-2">
+            <h1 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em]">
               SpendBound
             </h1>
-            <span className="rounded-md bg-foreground/[0.05] border px-2 py-0.5 text-[11px] font-medium text-muted-foreground tracking-wide">
+            <span className="rounded bg-foreground/[0.04] border px-2 py-0.5 text-[10px] font-mono text-muted-foreground tracking-wide">
               Base · USDC
             </span>
           </div>
