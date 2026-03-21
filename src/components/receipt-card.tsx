@@ -110,11 +110,23 @@ function ApprovedReceipt({ receipt }: { receipt: ExecutionReceipt }) {
           </div>
         )}
 
-        <p className="text-xs text-muted-foreground mt-4">
-          {receipt.request.amount} {receipt.request.asset} to{" "}
-          {receipt.request.vendorName} on {receipt.request.chain} —{" "}
-          {new Date(receipt.timestamp).toLocaleString()}
-        </p>
+        <div className="flex items-center justify-between mt-4">
+          <p className="text-xs text-muted-foreground">
+            {receipt.request.amount} {receipt.request.asset} to{" "}
+            {receipt.request.vendorName} on {receipt.request.chain} —{" "}
+            {new Date(receipt.timestamp).toLocaleString()}
+          </p>
+          {proof.transaction_id && (
+            <a
+              href={`/receipt/${proof.transaction_id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-medium text-emerald-600 hover:text-emerald-700 transition-colors shrink-0 ml-4"
+            >
+              View Vendor Receipt →
+            </a>
+          )}
+        </div>
       </CardContent>
     </Card>
   );
@@ -172,11 +184,23 @@ function ApprovalRequiredReceipt({ receipt }: { receipt: ExecutionReceipt }) {
           </div>
         )}
 
-        <p className="text-xs text-muted-foreground mt-4">
-          {receipt.request.amount} {receipt.request.asset} to{" "}
-          {receipt.request.vendorName} on {receipt.request.chain} —{" "}
-          {new Date(receipt.timestamp).toLocaleString()}
-        </p>
+        <div className="flex items-center justify-between mt-4">
+          <p className="text-xs text-muted-foreground">
+            {receipt.request.amount} {receipt.request.asset} to{" "}
+            {receipt.request.vendorName} on {receipt.request.chain} —{" "}
+            {new Date(receipt.timestamp).toLocaleString()}
+          </p>
+          {proof.transaction_id && (
+            <a
+              href={`/receipt/${proof.transaction_id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-medium text-amber-600 hover:text-amber-700 transition-colors shrink-0 ml-4"
+            >
+              View Vendor Receipt →
+            </a>
+          )}
+        </div>
       </CardContent>
     </Card>
   );

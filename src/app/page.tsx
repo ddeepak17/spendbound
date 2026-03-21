@@ -12,7 +12,7 @@ import type {
 import type { CheckoutSuccessData } from "@withlocus/checkout-react";
 import { DEMO_POLICY } from "@/lib/demo-data";
 import { PolicyCard } from "@/components/policy-card";
-import { InvoiceInput } from "@/components/invoice-input";
+import { InvoiceInput, SAMPLE_INVOICES } from "@/components/invoice-input";
 import { PaymentRequestForm } from "@/components/payment-request-form";
 import { DecisionCard } from "@/components/decision-card";
 import { ReceiptCard } from "@/components/receipt-card";
@@ -43,13 +43,38 @@ export default function Home() {
   const historyIdRef = useRef(0);
 
   const [agentStage, setAgentStage] = useState<
-    "idle" | "parsing" | "evaluating" | "submitting"
+    "idle" | "parsing" | "verifying" | "evaluating" | "submitting" | "notifying"
   >("idle");
 
   const [checkoutSessionId, setCheckoutSessionId] = useState<string | null>(
     null
   );
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+
+  const [autoDemo, setAutoDemo] = useState(false);
+  const [autoDemoStep, setAutoDemoStep] = useState(-1);
+
+  async function runAutoDemo() {
+    if (autoDemo || loading) return;
+    setAutoDemo(true);
+
+    for (let i = 0; i < SAMPLE_INVOICES.length; i++) {
+      setAutoDemoStep(i);
+      handleReset();
+      await new Promise((r) => setTimeout(r, 400));
+
+      try {
+        await handleAgentProcess(SAMPLE_INVOICES[i].text);
+      } catch {
+        /* continue to next */
+      }
+
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+
+    setAutoDemo(false);
+    setAutoDemoStep(-1);
+  }
 
   async function handleEvaluate(input: PaymentRequestInput) {
     setLoading(true);
@@ -97,6 +122,7 @@ export default function Home() {
     setAgentStage("parsing");
 
     try {
+      // 1. Parse invoice via Locus wrapped OpenAI
       const parseRes = await fetch("/api/parse-invoice", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -105,6 +131,8 @@ export default function Home() {
       const parseData = await parseRes.json();
       if (parseData.error) throw new Error(parseData.error);
       if (!parseData.parsed) throw new Error("No parsed data returned");
+
+      const vendorEmail: string | null = parseData.parsed.vendorEmail || null;
 
       const input: PaymentRequestInput = {
         vendorName: parseData.parsed.vendorName || "",
@@ -118,6 +146,18 @@ export default function Home() {
 
       setAgentPrefill({ ...input });
       setLastInput(input);
+
+      // 2. Verify vendor via Locus wrapped Exa
+      setAgentStage("verifying");
+      fetch("/api/verify-vendor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ vendorName: input.vendorName }),
+      }).catch(() => {});
+
+      await new Promise((r) => setTimeout(r, 800));
+
+      // 3. Evaluate against treasury policy
       setAgentStage("evaluating");
 
       const evalRes = await fetch("/api/evaluate", {
@@ -146,25 +186,61 @@ export default function Home() {
         },
       ]);
 
+      // Log decision reasoning to Locus feedback (fire-and-forget)
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          category: "agent_decision",
+          message: JSON.stringify({
+            vendor: evalData.normalized.vendorName,
+            amount: evalData.normalized.amount,
+            outcome: evalData.decision.outcome,
+            reason: evalData.decision.reason,
+            rules: evalData.decision.rules,
+            evaluatedAt: evalData.decision.evaluatedAt,
+          }),
+        }),
+      }).catch(() => {});
+
+      // 4. Execute if APPROVED
       if (evalData.decision.outcome === "APPROVED") {
         setAgentStage("submitting");
         const payRes = await fetch("/api/pay", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(input),
+          body: JSON.stringify({ ...input, vendorEmail }),
         });
         const payData = await payRes.json();
         if (!payData.error) {
           setReceipt(payData.receipt);
           setLog(payData.log);
-          if (payData.receipt?.locusProof?.transaction_id) {
+
+          const txId = payData.receipt?.locusProof?.transaction_id;
+          if (txId) {
             setHistory((prev) =>
               prev.map((e) =>
-                e.id === hId
-                  ? { ...e, transactionId: payData.receipt.locusProof.transaction_id }
-                  : e
+                e.id === hId ? { ...e, transactionId: txId } : e
               )
             );
+          }
+
+          // 5. Notify vendor via Locus wrapped Resend (fire-and-forget)
+          if (vendorEmail) {
+            setAgentStage("notifying");
+            fetch("/api/notify-vendor", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                vendorEmail,
+                vendorName: input.vendorName,
+                amount: evalData.normalized.amount,
+                asset: evalData.normalized.asset,
+                transactionId: txId || "",
+                receiptBaseUrl: window.location.origin,
+              }),
+            }).catch(() => {});
+            await new Promise((r) => setTimeout(r, 600));
           }
         }
       }
@@ -286,7 +362,11 @@ export default function Home() {
             <h1 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em]">
               SpendBound
             </h1>
-            <span className="rounded bg-foreground/[0.04] border px-2 py-0.5 text-[10px] font-mono text-muted-foreground tracking-wide">
+            <span className="rounded bg-foreground/[0.04] border px-2 py-0.5 text-[10px] font-mono text-muted-foreground tracking-wide flex items-center gap-1.5">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              </span>
               Base · USDC
             </span>
           </div>
@@ -303,9 +383,26 @@ export default function Home() {
           <PolicyCard policy={DEMO_POLICY} />
           <InvoiceInput
             onProcess={handleAgentProcess}
-            disabled={loading}
+            disabled={loading || autoDemo}
             stage={agentStage}
           />
+
+          {!decision && (
+            <button
+              onClick={runAutoDemo}
+              disabled={loading || autoDemo}
+              className="w-full flex items-center justify-center gap-2 rounded-lg border border-dashed border-foreground/15 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-colors disabled:opacity-40"
+            >
+              {autoDemo ? (
+                <>
+                  <Spinner />
+                  Running demo — {SAMPLE_INVOICES[autoDemoStep]?.label ?? "…"}
+                </>
+              ) : (
+                "▶ Run Full Agent Demo — auto-pay · approval · blocked"
+              )}
+            </button>
+          )}
 
           <div className="relative py-1">
             <div className="absolute inset-0 flex items-center">
@@ -430,6 +527,23 @@ export default function Home() {
           </div>
         )}
       </div>
+
+      <footer className="border-t mt-16">
+        <div className="mx-auto max-w-4xl px-6 sm:px-8 py-5 flex items-center justify-between">
+          <span className="text-[11px] text-muted-foreground/50">
+            SpendBound · Synthesis 2026
+          </span>
+          <a
+            href="https://paywithlocus.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 text-[11px] text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+          >
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            Powered by Locus
+          </a>
+        </div>
+      </footer>
     </main>
   );
 }

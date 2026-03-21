@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { PaymentRequestInput } from "@/lib/types";
 import { normalizeRequest } from "@/lib/parser";
 import { evaluatePolicy } from "@/lib/policy-engine";
-import { submitPayment } from "@/lib/locus";
+import { submitPayment, submitEmailPayment } from "@/lib/locus";
 import {
   buildApprovedReceipt,
   buildApprovalRequiredReceipt,
@@ -13,7 +13,9 @@ import { DEMO_POLICY, FALLBACK_LOCUS_PROOF } from "@/lib/demo-data";
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as PaymentRequestInput;
+    const raw = await req.json();
+    const vendorEmail = raw.vendorEmail as string | undefined;
+    const body = raw as PaymentRequestInput;
     const normalized = normalizeRequest(body);
     const decision = evaluatePolicy(normalized, DEMO_POLICY);
 
@@ -22,14 +24,23 @@ export async function POST(req: Request) {
       const log = buildDecisionLog(normalized, decision);
       return NextResponse.json({ receipt, log });
     }
+    const useEmailEscrow = vendorEmail && !normalized.recipientAddress;
 
     let locusProof;
     try {
-      locusProof = await submitPayment({
-        to_address: normalized.recipientAddress,
-        amount: normalized.amount,
-        memo: normalized.memo || `${normalized.vendorName} — SpendBound`,
-      });
+      if (useEmailEscrow) {
+        locusProof = await submitEmailPayment({
+          email: vendorEmail,
+          amount: normalized.amount,
+          memo: normalized.memo || `${normalized.vendorName} — SpendBound`,
+        });
+      } else {
+        locusProof = await submitPayment({
+          to_address: normalized.recipientAddress,
+          amount: normalized.amount,
+          memo: normalized.memo || `${normalized.vendorName} — SpendBound`,
+        });
+      }
     } catch {
       locusProof = FALLBACK_LOCUS_PROOF;
     }

@@ -67,7 +67,7 @@ export function PaymentRequestForm({ onEvaluate, disabled, agentPrefill }: Props
               onClick={() => prefill(DEMO_APPROVED_REQUEST)}
               className="text-emerald-700 border-emerald-200 hover:bg-emerald-50"
             >
-              Auto-pay · $3
+              Auto-pay · $0.50
             </Button>
             <Button
               variant="outline"
@@ -75,7 +75,7 @@ export function PaymentRequestForm({ onEvaluate, disabled, agentPrefill }: Props
               onClick={() => prefill(DEMO_APPROVAL_REQUEST)}
               className="text-amber-700 border-amber-200 hover:bg-amber-50"
             >
-              Approval · $10
+              Approval · $2
             </Button>
             <Button
               variant="outline"
@@ -83,7 +83,7 @@ export function PaymentRequestForm({ onEvaluate, disabled, agentPrefill }: Props
               onClick={() => prefill(DEMO_BLOCKED_REQUEST)}
               className="text-red-700 border-red-200 hover:bg-red-50"
             >
-              Blocked · $50
+              Blocked · $10
             </Button>
           </div>
         </div>

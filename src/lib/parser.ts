@@ -40,6 +40,7 @@ function normalizeAsset(raw?: string): string {
 
 function normalizeAddress(raw: string): string {
   const trimmed = raw.trim();
+  if (!trimmed) return "";
   if (!/^0x[a-fA-F0-9]{40}$/.test(trimmed)) {
     throw new Error(`Invalid address: ${trimmed}`);
   }
