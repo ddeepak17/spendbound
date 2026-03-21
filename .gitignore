@@ -1,0 +1,22 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+.env.local
+.env*.local
+
+# Dependencies & build
+node_modules/
+.next/
+out/
+dist/
+
+# Locus smoke-test captures (API keys + owner private key in JSON)
+scripts/locus/output/
+
+# Tooling / deploy
+.vercel/
+.turbo/
+*.log
+npm-debug.log*
+.DS_Store
