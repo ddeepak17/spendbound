@@ -12,15 +12,15 @@ interface Props {
 
 const OUTCOME_STYLE = {
   APPROVED: {
-    border: "border-emerald-200/60",
+    border: "border-emerald-500/20",
     badge: "success" as const,
   },
   APPROVAL_REQUIRED: {
-    border: "border-amber-200/60",
+    border: "border-amber-500/20",
     badge: "warning" as const,
   },
   BLOCKED: {
-    border: "border-red-200/60",
+    border: "border-red-500/20",
     badge: "destructive" as const,
   },
 };
@@ -52,10 +52,10 @@ export function DecisionCard({ decision, log }: Props) {
               key={r.rule}
               className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm ${
                 r.passed
-                  ? "bg-emerald-50/60 text-foreground/70"
+                  ? "bg-emerald-500/5 text-foreground/70"
                   : decision.outcome === "BLOCKED"
-                    ? "bg-red-50/60 text-red-800 font-medium"
-                    : "bg-amber-50/60 text-amber-800 font-medium"
+                    ? "bg-red-500/10 text-red-400 font-medium"
+                    : "bg-amber-500/10 text-amber-400 font-medium"
               }`}
             >
               {r.passed ? (

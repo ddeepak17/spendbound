@@ -1,5 +1,6 @@
 import { LOCUS_API_BASE } from "@/lib/constants";
 import { truncateAddress } from "@/lib/utils";
+import { ReceiptHeroBackground } from "@/components/receipt-header";
 
 interface Transaction {
   id: string;
@@ -32,11 +33,11 @@ async function fetchTransaction(id: string): Promise<Transaction | null> {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  CONFIRMED: "bg-emerald-100 text-emerald-700",
-  PROCESSING: "bg-blue-100 text-blue-700",
-  QUEUED: "bg-amber-100 text-amber-700",
-  PENDING: "bg-amber-100 text-amber-700",
-  FAILED: "bg-red-100 text-red-700",
+  CONFIRMED: "bg-emerald-500/15 text-emerald-400",
+  PROCESSING: "bg-blue-500/15 text-blue-400",
+  QUEUED: "bg-amber-500/15 text-amber-400",
+  PENDING: "bg-amber-500/15 text-amber-400",
+  FAILED: "bg-red-500/15 text-red-400",
 };
 
 export default async function ReceiptPage({
@@ -48,9 +49,9 @@ export default async function ReceiptPage({
 
   if (!tx) {
     return (
-      <main className="min-h-screen flex items-center justify-center">
-        <div className="text-center space-y-2">
-          <h1 className="text-lg font-semibold">Receipt not found</h1>
+      <main className="min-h-screen bg-background flex items-center justify-center px-4 sm:px-6">
+        <div className="text-center space-y-2 max-w-md">
+          <h1 className="text-lg font-semibold tracking-tight">Receipt not found</h1>
           <p className="text-sm text-muted-foreground">
             This transaction ID could not be located.
           </p>
@@ -63,27 +64,28 @@ export default async function ReceiptPage({
     STATUS_COLORS[tx.status] || "bg-muted text-muted-foreground";
 
   return (
-    <main className="min-h-screen">
-      <header className="border-b bg-card">
-        <div className="mx-auto max-w-lg px-6 py-6">
-          <div className="flex items-center gap-2">
-            <h1 className="text-lg font-bold tracking-[-0.02em]">
+    <main className="min-h-screen bg-background">
+      <header className="relative border-b border-border overflow-hidden bg-background">
+        <ReceiptHeroBackground />
+        <div className="relative mx-auto max-w-lg px-4 sm:px-6 py-5">
+          <div className="flex items-baseline gap-2 flex-wrap">
+            <h1 className="text-lg font-bold tracking-[-0.02em] text-foreground">
               SpendBound
             </h1>
-            <span className="text-[10px] font-mono text-muted-foreground">
+            <span className="text-[11px] font-mono tracking-wide text-muted-foreground">
               Vendor Receipt
             </span>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto max-w-lg px-6 py-8">
-        <div className="rounded-lg border bg-card overflow-hidden">
-          <div className="h-[2px] bg-gradient-to-r from-foreground/20 via-foreground/8 to-foreground/20" />
+      <div className="mx-auto max-w-lg px-4 sm:px-6 py-6 sm:py-8">
+        <div className="rounded-lg border bg-card text-card-foreground overflow-hidden shadow-[0_1px_2px_0_rgb(0_0_0/0.03),0_1px_1px_-1px_rgb(0_0_0/0.03)]">
+          <div className="h-[2px] bg-gradient-to-r from-emerald-500/25 via-emerald-400/35 to-emerald-500/25" />
 
           <div className="p-6 space-y-5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">
                 Payment Receipt
               </h2>
               <span
@@ -93,16 +95,18 @@ export default async function ReceiptPage({
               </span>
             </div>
 
-            <div className="text-center py-4 border-y border-dashed">
-              <p className="text-3xl font-bold tracking-tight">
+            <div className="text-center py-4 border-y border-dashed border-border">
+              <p className="text-3xl font-bold tracking-tight tabular-nums">
                 {tx.amount_usdc} USDC
               </p>
               {tx.memo && (
-                <p className="text-sm text-muted-foreground mt-1">{tx.memo}</p>
+                <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
+                  {tx.memo}
+                </p>
               )}
             </div>
 
-            <dl className="space-y-3 text-sm">
+            <dl className="space-y-3.5 text-sm">
               <Row label="Transaction ID" value={tx.id} mono />
               <Row label="Status" value={tx.status} />
               <Row
@@ -132,7 +136,7 @@ export default async function ReceiptPage({
                       href={`https://basescan.org/tx/${tx.tx_hash}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 hover:underline font-mono text-xs"
+                      className="text-emerald-400/90 hover:text-emerald-400 underline-offset-2 hover:underline font-mono text-xs"
                     >
                       View on BaseScan →
                     </a>
@@ -142,17 +146,17 @@ export default async function ReceiptPage({
             </dl>
           </div>
 
-          <div className="border-t bg-muted/30 px-6 py-3 flex items-center justify-between">
-            <span className="text-[10px] text-muted-foreground/50">
+          <div className="border-t border-border bg-muted/20 px-6 py-3.5 flex items-center justify-between gap-4">
+            <span className="text-[11px] text-muted-foreground">
               Processed by SpendBound agent
             </span>
             <a
               href="https://paywithlocus.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 text-[10px] text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+              className="flex items-center gap-1.5 shrink-0 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
             >
-              <span className="inline-block h-1 w-1 rounded-full bg-emerald-400" />
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
               Powered by Locus
             </a>
           </div>
@@ -173,8 +177,10 @@ function Row({
 }) {
   return (
     <div className="flex justify-between gap-4">
-      <dt className="text-muted-foreground shrink-0">{label}</dt>
-      <dd className={`text-right truncate ${mono ? "font-mono text-xs" : ""}`}>
+      <dt className="text-xs text-muted-foreground shrink-0">{label}</dt>
+      <dd
+        className={`text-right truncate text-foreground/95 ${mono ? "font-mono text-xs" : ""}`}
+      >
         {value}
       </dd>
     </div>

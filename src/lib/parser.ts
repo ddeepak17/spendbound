@@ -8,6 +8,7 @@ export function normalizeRequest(
   const asset = normalizeAsset(input.asset);
   const category = (input.category || CATEGORY).toLowerCase().trim();
   const address = normalizeAddress(input.recipientAddress);
+  const vendorEmail = normalizeVendorEmail(input.vendorEmail);
   const amount =
     typeof input.amount === "string" ? parseFloat(input.amount) : input.amount;
 
@@ -23,6 +24,7 @@ export function normalizeRequest(
     chain,
     category,
     memo: (input.memo || "").trim(),
+    ...(vendorEmail ? { vendorEmail } : {}),
   };
 }
 
@@ -38,11 +40,29 @@ function normalizeAsset(raw?: string): string {
   return raw?.trim() || ASSET;
 }
 
-function normalizeAddress(raw: string): string {
-  const trimmed = raw.trim();
+/** Treat JSON null, literal "null", etc. as no wallet (email escrow path). */
+function normalizeAddress(raw: unknown): string {
+  const trimmed = coerceOptionalString(raw);
   if (!trimmed) return "";
   if (!/^0x[a-fA-F0-9]{40}$/.test(trimmed)) {
-    throw new Error(`Invalid address: ${trimmed}`);
+    throw new Error(`Invalid wallet address: use a valid 0x… address or leave empty when paying by vendor email.`);
   }
   return trimmed;
+}
+
+function normalizeVendorEmail(raw: unknown): string | undefined {
+  const s = coerceOptionalString(raw);
+  if (!s) return undefined;
+  return s;
+}
+
+function coerceOptionalString(raw: unknown): string {
+  if (raw == null) return "";
+  const s = String(raw).trim();
+  if (!s) return "";
+  const lower = s.toLowerCase();
+  if (lower === "null" || lower === "undefined" || lower === "none" || lower === "n/a") {
+    return "";
+  }
+  return s;
 }

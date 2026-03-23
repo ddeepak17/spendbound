@@ -16,14 +16,14 @@ export const DEMO_POLICY: TreasuryPolicy = {
   allowedChain: "Base",
   allowedAsset: "USDC",
   allowedCategory: "vendor-services",
-  autoPayCapUsdc: 1,
-  approvalThresholdUsdc: 5,
+  autoPayCapUsdc: 5,
+  approvalThresholdUsdc: 25,
 };
 
 export const DEMO_APPROVED_REQUEST: PaymentRequestInput = {
   vendorName: "Cloudworks Studio",
   recipientAddress: DEMO_VENDOR_ADDRESS,
-  amount: 0.5,
+  amount: 3,
   asset: "USDC",
   chain: "Base",
   category: "vendor-services",
@@ -33,7 +33,7 @@ export const DEMO_APPROVED_REQUEST: PaymentRequestInput = {
 export const DEMO_APPROVAL_REQUEST: PaymentRequestInput = {
   vendorName: "Cloudworks Studio",
   recipientAddress: DEMO_VENDOR_ADDRESS,
-  amount: 2,
+  amount: 10,
   asset: "USDC",
   chain: "Base",
   category: "vendor-services",
@@ -43,7 +43,7 @@ export const DEMO_APPROVAL_REQUEST: PaymentRequestInput = {
 export const DEMO_BLOCKED_REQUEST: PaymentRequestInput = {
   vendorName: "Cloudworks Studio",
   recipientAddress: DEMO_VENDOR_ADDRESS,
-  amount: 10,
+  amount: 50,
   asset: "USDC",
   chain: "Base",
   category: "vendor-services",
@@ -57,6 +57,6 @@ export const FALLBACK_LOCUS_PROOF: LocusExecutionProof = {
   status: "QUEUED",
   from_address: "0x080c80e1996836d2726d617b0fa7d45faf57062a",
   to_address: "0x8c9989750ed40b50020b0b0a827b4f87b0714d9b",
-  amount: 0.5,
+  amount: 3,
   token: "USDC",
 };

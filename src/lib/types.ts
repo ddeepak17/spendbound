@@ -16,22 +16,27 @@ export interface TreasuryPolicy {
 
 export interface PaymentRequestInput {
   vendorName: string;
-  recipientAddress: string;
+  /** Wallet address; omit, empty, or null when using email escrow with vendorEmail. */
+  recipientAddress?: string | null;
   amount: number | string;
   asset?: string;
   chain?: string;
   category?: string;
   memo?: string;
+  /** Set when paying a vendor via Locus email escrow (no wallet on invoice). */
+  vendorEmail?: string | null;
 }
 
 export interface NormalizedPaymentRequest {
   vendorName: string;
+  /** Empty string when payout is email-only (see vendorEmail). */
   recipientAddress: string;
   amount: number;
   asset: string;
   chain: string;
   category: string;
   memo: string;
+  vendorEmail?: string;
 }
 
 export interface PolicyRuleResult {

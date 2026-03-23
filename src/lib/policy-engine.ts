@@ -83,15 +83,42 @@ function checkVendor(
   req: NormalizedPaymentRequest,
   pol: TreasuryPolicy
 ): PolicyRuleResult {
-  const approved = pol.approvedVendors.some(
-    (v) => v.address.toLowerCase() === req.recipientAddress.toLowerCase()
+  const addr = (req.recipientAddress || "").trim();
+
+  if (addr) {
+    const approved = pol.approvedVendors.some(
+      (v) => v.address.toLowerCase() === addr.toLowerCase()
+    );
+    return {
+      rule: "Approved vendor",
+      passed: approved,
+      detail: approved
+        ? `Vendor ${req.vendorName} is on the approved list (wallet match).`
+        : `Wallet ${addr} is not an approved vendor address.`,
+    };
+  }
+
+  const email = (req.vendorEmail || "").trim();
+  if (!email) {
+    return {
+      rule: "Approved vendor",
+      passed: false,
+      detail:
+        "No wallet address on file — add a vendor email for email escrow, or provide an approved wallet address.",
+    };
+  }
+
+  const nameKey = req.vendorName.trim().toLowerCase();
+  const approvedByName = pol.approvedVendors.some(
+    (v) => v.name.trim().toLowerCase() === nameKey
   );
+
   return {
     rule: "Approved vendor",
-    passed: approved,
-    detail: approved
-      ? `Vendor ${req.vendorName} is on the approved list.`
-      : `Recipient ${req.recipientAddress} is not an approved vendor.`,
+    passed: approvedByName,
+    detail: approvedByName
+      ? `Vendor ${req.vendorName} is approved for email payout (${email}).`
+      : `Vendor name does not match an approved payee for email-only invoices.`,
   };
 }
 

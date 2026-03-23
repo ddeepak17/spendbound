@@ -68,11 +68,11 @@ function ApprovedReceipt({ receipt }: { receipt: ExecutionReceipt }) {
     useStatusRefresh(proof.transaction_id, proof.status);
 
   return (
-    <Card className="animate-fade-in border-emerald-200/60">
+    <Card className="animate-fade-in border-emerald-500/20">
       <CardHeader>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <CardTitle className="text-emerald-700">
+            <CardTitle className="text-emerald-400">
               Execution Receipt
             </CardTitle>
             <p className="text-xs text-muted-foreground mt-1">
@@ -97,7 +97,7 @@ function ApprovedReceipt({ receipt }: { receipt: ExecutionReceipt }) {
         />
 
         {proof.approval_url && (
-          <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+          <div className="mt-4 rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-xs text-amber-400">
             This payment requires human approval.{" "}
             <a
               href={proof.approval_url}
@@ -121,7 +121,7 @@ function ApprovedReceipt({ receipt }: { receipt: ExecutionReceipt }) {
               href={`/receipt/${proof.transaction_id}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-medium text-emerald-600 hover:text-emerald-700 transition-colors shrink-0 ml-4"
+              className="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors shrink-0 ml-4"
             >
               View Vendor Receipt →
             </a>
@@ -138,11 +138,11 @@ function ApprovalRequiredReceipt({ receipt }: { receipt: ExecutionReceipt }) {
     useStatusRefresh(proof.transaction_id, proof.status);
 
   return (
-    <Card className="animate-fade-in border-amber-200/60">
+    <Card className="animate-fade-in border-amber-500/20">
       <CardHeader>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <CardTitle className="text-amber-700">
+            <CardTitle className="text-amber-400">
               Approval Required
             </CardTitle>
             <p className="text-xs text-muted-foreground mt-1">
@@ -155,7 +155,7 @@ function ApprovalRequiredReceipt({ receipt }: { receipt: ExecutionReceipt }) {
         </div>
       </CardHeader>
       <CardContent>
-        <div className="rounded-lg border border-amber-200/40 bg-amber-50/30 px-4 py-3 text-sm text-amber-800 mb-4">
+        <div className="rounded-lg border border-amber-500/15 bg-amber-500/5 px-4 py-3 text-sm text-amber-400 mb-4">
           This payment exceeds the auto-pay cap and requires human approval before execution.
           The request has been submitted to Locus and is held pending review.
         </div>
@@ -172,7 +172,7 @@ function ApprovalRequiredReceipt({ receipt }: { receipt: ExecutionReceipt }) {
         />
 
         {proof.approval_url && (
-          <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+          <div className="mt-4 rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-xs text-amber-400">
             <a
               href={proof.approval_url}
               target="_blank"
@@ -195,7 +195,7 @@ function ApprovalRequiredReceipt({ receipt }: { receipt: ExecutionReceipt }) {
               href={`/receipt/${proof.transaction_id}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-medium text-amber-600 hover:text-amber-700 transition-colors shrink-0 ml-4"
+              className="text-xs font-medium text-amber-400 hover:text-amber-300 transition-colors shrink-0 ml-4"
             >
               View Vendor Receipt →
             </a>
@@ -208,10 +208,10 @@ function ApprovalRequiredReceipt({ receipt }: { receipt: ExecutionReceipt }) {
 
 function BlockedReceipt({ receipt }: { receipt: ExecutionReceipt }) {
   return (
-    <Card className="animate-fade-in border-red-200/60">
+    <Card className="animate-fade-in border-red-500/20">
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-red-700">
+          <CardTitle className="text-red-400">
             Payment Blocked
           </CardTitle>
           <Badge variant="destructive" className="px-3 py-1">
@@ -220,11 +220,11 @@ function BlockedReceipt({ receipt }: { receipt: ExecutionReceipt }) {
         </div>
       </CardHeader>
       <CardContent>
-        <div className="rounded-lg border border-red-200/60 bg-red-50/50 px-4 py-3.5 mb-4">
+        <div className="rounded-lg border border-red-500/20 bg-red-500/5 px-4 py-3.5 mb-4">
           <p className="text-[11px] uppercase tracking-wide text-red-500 font-semibold">
             Violated rule
           </p>
-          <p className="text-sm text-red-800 font-medium mt-1">
+          <p className="text-sm text-red-400 font-medium mt-1">
             {receipt.violatedRule}
           </p>
         </div>

@@ -26,8 +26,8 @@ export function PolicyCard({ policy }: { policy: TreasuryPolicy }) {
           />
         </div>
 
-        <div className="mt-4">
-          <p className="text-xs text-muted-foreground mb-2">Approved vendors</p>
+        <div className="mt-6 pt-1">
+          <p className="text-xs text-muted-foreground mb-3">Approved vendors</p>
           <div className="flex flex-wrap gap-2">
             {policy.approvedVendors.map((v) => (
               <div

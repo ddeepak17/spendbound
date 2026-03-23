@@ -17,7 +17,7 @@ export async function POST(req: Request) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        category: category || "agent_decision",
+        category: "general",
         message: typeof message === "string" ? message : JSON.stringify(message),
       }),
     });

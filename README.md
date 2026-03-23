@@ -13,11 +13,10 @@ An AI agent reads invoices and proposes payments. A deterministic policy engine 
 ```
 Invoice text
   → Agent parses (Locus wrapped OpenAI)
-  → Agent verifies vendor (Locus wrapped Exa)
+  → Agent checks vendor (Locus wrapped Exa)
   → Policy engine evaluates
        │
        ├── APPROVED → Agent auto-pays (Locus /api/pay/send)
-       │                → Agent notifies vendor (Locus wrapped Resend)
        │                → Agent logs reasoning (Locus /api/feedback)
        │                → Execution receipt with proof fields
        │
@@ -41,20 +40,19 @@ Invoice text
 
 ## Locus integration
 
-SpendBound chains eight Locus capabilities in a single agent flow:
+SpendBound chains seven Locus capabilities in a single agent flow:
 
 | Capability | Locus endpoint | Role in SpendBound |
 |---|---|---|
 | **Wrapped OpenAI** | `/api/wrapped/openai/chat` | Agent parses invoices via Locus AI marketplace — pays for LLM in USDC |
-| **Wrapped Exa** | `/api/wrapped/exa/search` | Agent verifies vendor web presence before paying |
+| **Wrapped Exa** | `/api/wrapped/exa/search` | Agent checks vendor web presence via semantic search |
 | **USDC Transfers** | `/api/pay/send` | Auto-pay for approved payments within the cap |
 | **Email Escrow** | `/api/pay/send-email` | Pay vendors via email — no wallet required on their end |
 | **Checkout SDK** | `@withlocus/checkout-react` | Human-in-the-loop approval for larger payments |
 | **Transaction polling** | `/api/pay/transactions/:id` | Receipt refreshes with real lifecycle state and tx_hash |
-| **Wrapped Resend** | `/api/wrapped/resend/send-email` | Agent sends payment confirmation email with receipt link |
 | **Feedback** | `/api/feedback` | Agent logs decision reasoning to Locus after every evaluation |
 
-One click triggers Parse → Verify → Evaluate → Execute → Notify — five stages, eight Locus APIs, all autonomous. Vendors receive an email with a link to their receipt page (`/receipt/[id]`), where they can see live payment status and on-chain proof. If the invoice has no wallet address but has an email, the agent uses Locus email escrow — the vendor claims USDC to any wallet they choose.
+One click triggers Parse → Verify → Evaluate → Execute — four pipeline stages, seven Locus APIs, all autonomous. If the invoice has no wallet address but has an email, the agent uses Locus email escrow — the vendor claims USDC to any wallet they choose. The vendor receipt page (`/receipt/[id]`) gives vendors a live view of their payment status and on-chain proof.
 
 ---
 
@@ -62,7 +60,7 @@ One click triggers Parse → Verify → Evaluate → Execute → Notify — five
 
 SpendBound separates **intelligence, policy, and execution**:
 
-- **AI agent (via Locus)** — reads unstructured invoices and extracts structured payment requests using the Locus pay-per-use AI marketplace. Verifies vendor legitimacy via Locus wrapped Exa search. Notifies vendors of completed payments via Locus wrapped Resend.
+- **AI agent (via Locus)** — reads unstructured invoices and extracts structured payment requests using the Locus pay-per-use AI marketplace. Checks vendor web presence via Locus wrapped Exa search.
 - **App-level policy engine** — deterministic allow/block/approval logic, request normalization, decision logs, human-readable rule checklists.
 - **Locus payment rail** — Base-native USDC payment submission via wallet transfer or email escrow, Checkout for human-in-the-loop approval, spend controls, payment lifecycle, and execution references.
 - **Auditability** — every decision is logged to Locus via `/api/feedback` with full rule results and reasoning.
@@ -75,8 +73,7 @@ SpendBound separates **intelligence, policy, and execution**:
 - **Tailwind + shadcn/ui** — minimal, premium UI
 - **Locus** — USDC payment execution on Base (beta API)
 - **Locus wrapped OpenAI** — pay-per-use AI for invoice parsing
-- **Locus wrapped Exa** — vendor verification via semantic web search
-- **Locus wrapped Resend** — vendor payment notification emails
+- **Locus wrapped Exa** — vendor web presence check via semantic search
 - **Locus Email Escrow** — pay vendors via email, no wallet required
 - **Locus Feedback** — agent decision reasoning logs
 - **@withlocus/checkout-react** — embedded Checkout for human approval
@@ -87,14 +84,14 @@ No custom smart contracts. No auth. No wallet connect. No Supabase. No chat UI. 
 
 ## Demo
 
-Demo thresholds: 1 USDC auto-pay cap, 5 USDC approval limit. Demo amounts: 0.50 / 2 / 10 USDC. These are calibrated for affordable live on-chain transactions — the policy engine is threshold-agnostic and the same logic applies at any scale.
+Demo thresholds: 5 USDC auto-pay cap, 25 USDC approval limit. Demo amounts: 3 / 10 / 50 USDC. Amounts are chosen to be credible for the story while still reasonable for live on-chain demos — the policy engine is threshold-agnostic and the same logic applies at any scale.
 
-### 1. Approved (auto-pay) — 0.50 USDC
-1. Load the auto-pay sample invoice. Click **Process with Agent** — the pipeline stepper shows Parse → Verify → Evaluate → Execute → Notify in real time.
-2. The agent parses the invoice (Locus OpenAI), verifies the vendor exists (Locus Exa), evaluates against policy — all six rules pass → **APPROVED** — auto-submits the payment (Locus pay/send or pay/send-email), sends a confirmation email to the vendor (Locus Resend), and logs the decision (Locus Feedback).
+### 1. Approved (auto-pay) — 3 USDC
+1. Load the auto-pay sample invoice. Click **Process with Agent** — the pipeline stepper shows Parse → Verify → Evaluate → Execute in real time.
+2. The agent parses the invoice (Locus OpenAI), checks the vendor's web presence (Locus Exa), evaluates against policy — all six rules pass → **APPROVED** — auto-submits the payment (Locus pay/send or pay/send-email) and logs the decision (Locus Feedback).
 3. Execution receipt appears: `transaction_id`, `queue_job_id`, `status`, `from_address`, `to_address`, `amount`, `token`. Real USDC on Base.
 
-### 2. Approval required (human-in-the-loop) — 2 USDC
+### 2. Approval required (human-in-the-loop) — 10 USDC
 1. Click **New Request**, load the approval sample. Click **Process with Agent**.
 2. Five hard rules pass, auto-pay cap exceeded → **APPROVAL_REQUIRED**.
 3. A Locus Checkout session is created. The human operator reviews and explicitly authorizes.
@@ -153,7 +150,7 @@ Runs agent self-registration, wallet deployment polling, balance check, and an o
 
 ### Locus partner track
 
-SpendBound chains eight Locus capabilities in a single agent flow: wrapped OpenAI for invoice parsing, wrapped Exa for vendor verification, wallet transfers and email escrow for payment execution, the Checkout SDK for human-in-the-loop approval, wrapped Resend for vendor notification with receipt links, transaction polling for lifecycle visibility, and the Feedback API for decision auditability. One click triggers five pipeline stages across eight Locus endpoints. The vendor receipt page (`/receipt/[id]`) gives vendors a live view of their payment status. Spend controls, auditability, composability, email escrow, and payment lifecycle handling are all central to the product.
+SpendBound chains seven Locus capabilities in a single agent flow: wrapped OpenAI for invoice parsing, wrapped Exa for vendor web presence checks, wallet transfers and email escrow for payment execution, the Checkout SDK for human-in-the-loop approval, transaction polling for lifecycle visibility, and the Feedback API for decision auditability. One click triggers four pipeline stages across seven Locus endpoints. The vendor receipt page (`/receipt/[id]`) gives vendors a live view of their payment status. Spend controls, auditability, composability, email escrow, and payment lifecycle handling are all central to the product.
 
 ### Agents that Pay
 
@@ -172,7 +169,7 @@ SpendBound is a coherent, focused agentic payments product aligned with the core
 - `QUEUED` is the expected initial payment status — Locus processes transactions asynchronously. A `tx_hash` may appear on status refresh but is not required for the receipt to be valid.
 - Checkout completion depends on the Locus beta Checkout environment. A direct Locus submission fallback is always available.
 - If the live payment path is unstable during demo, a previously captured real Locus execution receipt is used as fallback. The policy evaluation always runs live.
-- Demo amounts (0.50 / 2 / 10 USDC) are calibrated for affordable live proof. The policy engine is threshold-agnostic — the same logic applies at any scale.
+- Demo amounts (3 / 10 / 50 USDC) match the policy thresholds for a clear three-path demo. The policy engine is threshold-agnostic — the same logic applies at any scale.
 
 ---
 
@@ -188,7 +185,7 @@ src/
     api/checkout/create/route.ts   # Locus Checkout session creation
     api/parse-invoice/route.ts     # agent invoice parsing via Locus wrapped OpenAI
     api/verify-vendor/route.ts     # vendor verification via Locus wrapped Exa
-    api/notify-vendor/route.ts     # vendor email notification via Locus wrapped Resend
+    api/notify-vendor/route.ts     # vendor email notification (best-effort)
     api/feedback/route.ts          # decision reasoning log via Locus Feedback API
     receipt/[id]/page.tsx          # vendor-facing receipt page (server-rendered)
   lib/

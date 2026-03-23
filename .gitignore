@@ -14,6 +14,9 @@ dist/
 # Locus smoke-test captures (API keys + owner private key in JSON)
 scripts/locus/output/
 
+# Build cache
+tsconfig.tsbuildinfo
+
 # Tooling / deploy
 .vercel/
 .turbo/

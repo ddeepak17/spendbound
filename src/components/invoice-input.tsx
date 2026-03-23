@@ -8,27 +8,27 @@ import { Badge } from "@/components/ui/badge";
 
 export const SAMPLE_INVOICES = [
   {
-    label: "Try $0.50 · auto-pay",
+    label: "Try $3 · auto-pay",
     variant: "emerald" as const,
     text: `INVOICE #2024-031
 From: Cloudworks Studio (billing@cloudworks.studio)
 To: SpendBound Treasury
 Wallet: 0x8C9989750Ed40b50020b0b0a827b4f87B0714D9b
-Amount: 0.50 USDC
+Amount: 3 USDC
 Network: Base
 Description: March design retainer — icon set and brand assets
 Category: Vendor Services
 Due: Immediate`,
   },
   {
-    label: "Try $2 · needs approval",
+    label: "Try $10 · needs approval",
     variant: "amber" as const,
     text: `Hi team,
 
 Cloudworks Studio here. Attached is our Q2 brand refresh proposal.
 
 Payment details:
-- Amount: 2 USDC
+- Amount: 10 USDC
 - Pay to: 0x8C9989750Ed40b50020b0b0a827b4f87B0714D9b (our Base wallet)
 - For: Q2 brand refresh — expanded design system and component library
 - Category: vendor-services
@@ -40,7 +40,7 @@ Cloudworks Studio
 billing@cloudworks.studio`,
   },
   {
-    label: "Try $10 · blocked",
+    label: "Try $50 · blocked",
     variant: "red" as const,
     text: `INVOICE
 Cloudworks Studio
@@ -49,7 +49,7 @@ Annual Design Package — Full rebrand, design system overhaul, and ongoing supp
 Recipient: 0x8C9989750Ed40b50020b0b0a827b4f87B0714D9b
 Chain: Base
 Token: USDC
-Total: 10 USDC
+Total: 50 USDC
 
 Terms: Net 0 — immediate payment requested
 Category: vendor-services
@@ -58,9 +58,9 @@ Contact: billing@cloudworks.studio`,
 ];
 
 const VARIANT_CLASSES = {
-  emerald: "text-emerald-700 border-emerald-200 hover:bg-emerald-50",
-  amber: "text-amber-700 border-amber-200 hover:bg-amber-50",
-  red: "text-red-700 border-red-200 hover:bg-red-50",
+  emerald: "text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10",
+  amber: "text-amber-400 border-amber-500/30 hover:bg-amber-500/10",
+  red: "text-red-400 border-red-500/30 hover:bg-red-500/10",
 };
 
 const STAGE_TEXT = {
@@ -165,7 +165,6 @@ const PIPELINE_STEPS = [
   { key: "verifying", label: "Verify", icon: "🔍" },
   { key: "evaluating", label: "Evaluate", icon: "⚖️" },
   { key: "submitting", label: "Execute", icon: "→" },
-  { key: "notifying", label: "Notify", icon: "✉" },
 ] as const;
 
 function AgentPipeline({ stage }: { stage: string }) {

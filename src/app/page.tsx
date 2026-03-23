@@ -20,10 +20,16 @@ import { HistoryPanel } from "@/components/history-panel";
 import type { HistoryEntry } from "@/components/history-panel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { HeroSection } from "@/components/ui/hero-section-dark";
 
 const LocusCheckout = dynamic(
   () =>
     import("@withlocus/checkout-react").then((mod) => mod.LocusCheckout),
+  { ssr: false }
+);
+
+const NeuralBackground = dynamic(
+  () => import("@/components/ui/flow-field-background"),
   { ssr: false }
 );
 
@@ -132,16 +138,22 @@ export default function Home() {
       if (parseData.error) throw new Error(parseData.error);
       if (!parseData.parsed) throw new Error("No parsed data returned");
 
-      const vendorEmail: string | null = parseData.parsed.vendorEmail || null;
+      const vendorEmail: string | null =
+        parseData.parsed.vendorEmail &&
+        String(parseData.parsed.vendorEmail).trim() &&
+        String(parseData.parsed.vendorEmail).toLowerCase() !== "null"
+          ? String(parseData.parsed.vendorEmail).trim()
+          : null;
 
       const input: PaymentRequestInput = {
         vendorName: parseData.parsed.vendorName || "",
-        recipientAddress: parseData.parsed.recipientAddress || "",
+        recipientAddress: coerceParsedWallet(parseData.parsed.recipientAddress),
         amount: parseData.parsed.amount ?? "",
         asset: parseData.parsed.asset || "USDC",
         chain: parseData.parsed.chain || "Base",
         category: parseData.parsed.category || "vendor-services",
         memo: parseData.parsed.memo || "",
+        ...(vendorEmail ? { vendorEmail } : {}),
       };
 
       setAgentPrefill({ ...input });
@@ -209,7 +221,7 @@ export default function Home() {
         const payRes = await fetch("/api/pay", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...input, vendorEmail }),
+          body: JSON.stringify(input),
         });
         const payData = await payRes.json();
         if (!payData.error) {
@@ -226,13 +238,13 @@ export default function Home() {
           }
 
           // 5. Notify vendor via Locus wrapped Resend (fire-and-forget)
-          if (vendorEmail) {
+          if (input.vendorEmail) {
             setAgentStage("notifying");
             fetch("/api/notify-vendor", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                vendorEmail,
+                vendorEmail: input.vendorEmail,
                 vendorName: input.vendorName,
                 amount: evalData.normalized.amount,
                 asset: evalData.normalized.asset,
@@ -355,31 +367,37 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen">
-      <header className="border-b bg-card">
-        <div className="mx-auto max-w-4xl px-6 sm:px-8 py-8 sm:py-10">
-          <div className="flex items-center gap-3 mb-2">
-            <h1 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em]">
-              SpendBound
-            </h1>
-            <span className="rounded bg-foreground/[0.04] border px-2 py-0.5 text-[10px] font-mono text-muted-foreground tracking-wide flex items-center gap-1.5">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              </span>
-              Base · USDC
-            </span>
-          </div>
-          <p className="text-muted-foreground text-[15px] leading-relaxed">
-            The problem isn&apos;t whether an agent can pay — it&apos;s whether
-            it pays only when it should. SpendBound enforces treasury policy
-            before execution and proves every decision with a receipt.
-          </p>
-        </div>
-      </header>
+    <main className="relative min-h-screen bg-background">
+      <div className="fixed inset-0 z-0">
+        <NeuralBackground
+          color="#10b981"
+          trailOpacity={0.06}
+          particleCount={500}
+          speed={0.5}
+        />
+      </div>
 
-      <div className="mx-auto max-w-4xl px-6 sm:px-8 py-8 sm:py-10">
-        <div className="space-y-6">
+      <div className="relative z-10">
+        <HeroSection
+          title="Base · USDC · Live"
+          subtitle={{
+            regular: "SpendBound — guardrails for ",
+            gradient: "agentic payments",
+          }}
+          description="The problem isn't whether an agent can pay — it's whether it pays only when it should. SpendBound enforces treasury policy before execution and proves every decision with a receipt."
+          ctaText=""
+          ctaHref=""
+          gridOptions={{
+            angle: 65,
+            opacity: 0.3,
+            cellSize: 50,
+            lightLineColor: "#10b981",
+            darkLineColor: "#10b981",
+          }}
+        />
+
+      <div className="mx-auto max-w-5xl px-4 sm:px-8 py-5 sm:py-7">
+        <div className="space-y-5">
           <PolicyCard policy={DEMO_POLICY} />
           <InvoiceInput
             onProcess={handleAgentProcess}
@@ -391,25 +409,29 @@ export default function Home() {
             <button
               onClick={runAutoDemo}
               disabled={loading || autoDemo}
-              className="w-full flex items-center justify-center gap-2 rounded-lg border border-dashed border-foreground/15 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-colors disabled:opacity-40"
+              className="w-full flex items-center justify-center gap-2 rounded-lg border border-dashed border-border py-2.5 text-xs font-medium text-foreground/82 hover:text-foreground hover:border-muted-foreground/35 transition-colors disabled:opacity-40"
             >
               {autoDemo ? (
                 <>
                   <Spinner />
-                  Running demo — {SAMPLE_INVOICES[autoDemoStep]?.label ?? "…"}
+                  <span className="text-foreground/85 tracking-wide">
+                    Running demo — {SAMPLE_INVOICES[autoDemoStep]?.label ?? "…"}
+                  </span>
                 </>
               ) : (
-                "▶ Run Full Agent Demo — auto-pay · approval · blocked"
+                <span className="tracking-wide">
+                  ▶ Run Full Agent Demo — auto-pay · approval · blocked
+                </span>
               )}
             </button>
           )}
 
-          <div className="relative py-1">
+          <div className="relative py-2">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-dashed border-border" />
             </div>
             <div className="relative flex justify-center">
-              <span className="bg-background px-3 text-[11px] text-muted-foreground/60 uppercase tracking-wider">
+              <span className="bg-background px-4 text-[11px] font-medium uppercase tracking-[0.16em] text-foreground/68">
                 or fill in manually
               </span>
             </div>
@@ -447,13 +469,13 @@ export default function Home() {
               {decision.outcome === "APPROVAL_REQUIRED" &&
                 !receipt &&
                 (checkoutSessionId ? (
-                  <Card className="border-amber-200/60 overflow-hidden">
+                  <Card className="border-amber-500/20 overflow-hidden">
                     <CardContent className="p-0">
-                      <div className="bg-amber-50/50 border-b border-amber-200/40 px-4 py-3">
-                        <p className="text-sm font-medium text-amber-800">
+                      <div className="bg-amber-500/5 border-b border-amber-500/10 px-4 py-3">
+                        <p className="text-sm font-medium text-amber-400">
                           Human approval required
                         </p>
-                        <p className="text-xs text-amber-700/70 mt-0.5">
+                        <p className="text-xs text-amber-400/60 mt-0.5">
                           Complete payment via Locus Checkout to authorize this
                           transaction.
                         </p>
@@ -486,7 +508,7 @@ export default function Home() {
                       variant="outline"
                       onClick={handleCheckoutApproval}
                       disabled={loading}
-                      className="w-full h-11 border-amber-300 text-amber-700 hover:bg-amber-50"
+                      className="w-full h-11 border-amber-500/30 text-amber-400 hover:bg-amber-500/10"
                     >
                       {loading ? (
                         <>
@@ -522,30 +544,43 @@ export default function Home() {
         </div>
 
         {history.length > 0 && (
-          <div className="mt-10">
+          <div className="mt-6">
             <HistoryPanel entries={history} />
           </div>
         )}
       </div>
 
-      <footer className="border-t mt-16">
-        <div className="mx-auto max-w-4xl px-6 sm:px-8 py-5 flex items-center justify-between">
-          <span className="text-[11px] text-muted-foreground/50">
+      <footer className="border-t border-border mt-16">
+        <div className="mx-auto max-w-5xl px-6 sm:px-8 py-5 flex items-center justify-between">
+          <span className="text-[11px] text-muted-foreground">
             SpendBound · Synthesis 2026
           </span>
           <a
             href="https://paywithlocus.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-[11px] text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+            className="flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
           >
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
             Powered by Locus
           </a>
         </div>
       </footer>
+      </div>
     </main>
   );
+}
+
+/** Normalize parser output so JSON null / literal "null" become an empty wallet field. */
+function coerceParsedWallet(raw: unknown): string {
+  if (raw == null) return "";
+  const s = String(raw).trim();
+  if (!s) return "";
+  const lower = s.toLowerCase();
+  if (lower === "null" || lower === "undefined" || lower === "none" || lower === "n/a") {
+    return "";
+  }
+  return s;
 }
 
 function Spinner() {

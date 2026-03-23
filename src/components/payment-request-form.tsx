@@ -28,6 +28,7 @@ export function PaymentRequestForm({ onEvaluate, disabled, agentPrefill }: Props
     chain: "Base",
     category: "vendor-services",
     memo: "",
+    vendorEmail: undefined,
   });
   const [filledByAgent, setFilledByAgent] = useState(false);
 
@@ -65,25 +66,25 @@ export function PaymentRequestForm({ onEvaluate, disabled, agentPrefill }: Props
               variant="outline"
               size="sm"
               onClick={() => prefill(DEMO_APPROVED_REQUEST)}
-              className="text-emerald-700 border-emerald-200 hover:bg-emerald-50"
+              className="text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10"
             >
-              Auto-pay · $0.50
+              Auto-pay · $3
             </Button>
             <Button
               variant="outline"
               size="sm"
               onClick={() => prefill(DEMO_APPROVAL_REQUEST)}
-              className="text-amber-700 border-amber-200 hover:bg-amber-50"
+              className="text-amber-400 border-amber-500/30 hover:bg-amber-500/10"
             >
-              Approval · $2
+              Approval · $10
             </Button>
             <Button
               variant="outline"
               size="sm"
               onClick={() => prefill(DEMO_BLOCKED_REQUEST)}
-              className="text-red-700 border-red-200 hover:bg-red-50"
+              className="text-red-400 border-red-500/30 hover:bg-red-500/10"
             >
-              Blocked · $10
+              Blocked · $50
             </Button>
           </div>
         </div>
@@ -95,7 +96,7 @@ export function PaymentRequestForm({ onEvaluate, disabled, agentPrefill }: Props
               <Input
                 value={form.vendorName}
                 onChange={(e) => set("vendorName", e.target.value)}
-                placeholder="Cloudworks Studio"
+                placeholder="e.g. Acme Design Studio"
               />
             </Field>
             <Field label="Amount (USDC)">
@@ -103,16 +104,16 @@ export function PaymentRequestForm({ onEvaluate, disabled, agentPrefill }: Props
                 type="number"
                 value={form.amount}
                 onChange={(e) => set("amount", e.target.value)}
-                placeholder="120"
+                placeholder="e.g. 3.00"
               />
             </Field>
           </div>
 
           <Field label="Recipient address">
             <Input
-              value={form.recipientAddress}
+              value={form.recipientAddress ?? ""}
               onChange={(e) => set("recipientAddress", e.target.value)}
-              placeholder="0x…"
+              placeholder="0x..."
               className="font-mono text-xs"
             />
           </Field>
@@ -142,18 +143,19 @@ export function PaymentRequestForm({ onEvaluate, disabled, agentPrefill }: Props
             <Input
               value={form.memo}
               onChange={(e) => set("memo", e.target.value)}
-              placeholder="March design retainer"
+              placeholder="e.g. March retainer for design services"
             />
           </Field>
 
           <Button
-            className="mt-1"
+            variant="outline"
+            className="mt-2 w-full h-10 text-sm font-medium text-foreground/80 hover:text-foreground border-border hover:bg-accent/50 hover:border-border active:bg-accent/60 shadow-none"
             onClick={() => onEvaluate(form)}
             disabled={
               disabled ||
               !form.vendorName ||
-              !form.recipientAddress ||
-              !form.amount
+              !form.amount ||
+              (!form.recipientAddress?.trim() && !form.vendorEmail?.trim())
             }
           >
             {disabled ? (

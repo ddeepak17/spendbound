@@ -6,7 +6,7 @@ const SYSTEM_PROMPT = `You are a payment extraction agent. Extract structured pa
 Return a JSON object with exactly these fields:
 - vendorName: string (the vendor or payee name)
 - vendorEmail: string or null (the vendor's email address if present, otherwise null)
-- recipientAddress: string (the blockchain wallet address, starting with 0x)
+- recipientAddress: string or null — the payee's Base wallet (0x + 40 hex chars). If the text has no wallet address, use null. Do not use the string "null"; use JSON null or omit. Never invent a wallet address.
 - amount: number (the payment amount)
 - asset: string (the token/currency, default "USDC")
 - chain: string (the blockchain network, default "Base")

@@ -14,7 +14,6 @@ import { DEMO_POLICY, FALLBACK_LOCUS_PROOF } from "@/lib/demo-data";
 export async function POST(req: Request) {
   try {
     const raw = await req.json();
-    const vendorEmail = raw.vendorEmail as string | undefined;
     const body = raw as PaymentRequestInput;
     const normalized = normalizeRequest(body);
     const decision = evaluatePolicy(normalized, DEMO_POLICY);
@@ -24,24 +23,35 @@ export async function POST(req: Request) {
       const log = buildDecisionLog(normalized, decision);
       return NextResponse.json({ receipt, log });
     }
-    const useEmailEscrow = vendorEmail && !normalized.recipientAddress;
+    const useEmailEscrow =
+      Boolean(normalized.vendorEmail) && !normalized.recipientAddress;
 
     let locusProof;
     try {
       if (useEmailEscrow) {
         locusProof = await submitEmailPayment({
-          email: vendorEmail,
+          email: normalized.vendorEmail!,
           amount: normalized.amount,
           memo: normalized.memo || `${normalized.vendorName} — SpendBound`,
         });
       } else {
+        if (!normalized.recipientAddress?.trim()) {
+          return NextResponse.json(
+            {
+              error:
+                "Wallet payout requires a recipient address, or use vendor email for email escrow.",
+            },
+            { status: 400 }
+          );
+        }
         locusProof = await submitPayment({
           to_address: normalized.recipientAddress,
           amount: normalized.amount,
           memo: normalized.memo || `${normalized.vendorName} — SpendBound`,
         });
       }
-    } catch {
+    } catch (payErr) {
+      console.error("[/api/pay] Locus payment failed, using fallback:", payErr instanceof Error ? payErr.message : payErr);
       locusProof = FALLBACK_LOCUS_PROOF;
     }
 

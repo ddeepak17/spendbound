@@ -13,9 +13,15 @@ export function buildDecisionLog(
   const now = () => new Date().toISOString();
   const entries: DecisionLogEntry[] = [];
 
+  const payeeHint = request.recipientAddress?.trim()
+    ? request.recipientAddress
+    : request.vendorEmail
+      ? `email: ${request.vendorEmail}`
+      : "(no address)";
+
   entries.push({
     step: "Request received",
-    detail: `${request.amount} ${request.asset} to ${request.vendorName} (${request.recipientAddress})`,
+    detail: `${request.amount} ${request.asset} to ${request.vendorName} (${payeeHint})`,
     timestamp: now(),
   });
 
