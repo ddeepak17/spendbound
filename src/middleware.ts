@@ -8,8 +8,22 @@ const SPENDING_ROUTES = [
   "/api/verify-vendor",
 ];
 
+// Payment execution is switched off until the demo's security issues are fixed
+// (unauthenticated payment route). Set PAYMENTS_ENABLED=true to turn it back on.
+const PAYMENT_ROUTES = ["/api/pay", "/api/checkout/create", "/api/notify-vendor"];
+
 export function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
+
+  const isPaymentRoute = PAYMENT_ROUTES.some(
+    (r) => path === r || path.startsWith(r + "/")
+  );
+  if (isPaymentRoute && process.env.PAYMENTS_ENABLED !== "true") {
+    return NextResponse.json(
+      { error: "Payment execution is disabled in this demo." },
+      { status: 503 }
+    );
+  }
   const isSpendingRoute = SPENDING_ROUTES.some(
     (r) => path === r || path.startsWith(r + "/")
   );

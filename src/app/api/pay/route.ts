@@ -12,6 +12,13 @@ import { buildDecisionLog } from "@/lib/decision-log";
 import { DEMO_POLICY, FALLBACK_LOCUS_PROOF } from "@/lib/demo-data";
 
 export async function POST(req: Request) {
+  // Second guard in case the middleware is bypassed: payouts stay off unless enabled.
+  if (process.env.PAYMENTS_ENABLED !== "true") {
+    return NextResponse.json(
+      { error: "Payment execution is disabled in this demo." },
+      { status: 503 }
+    );
+  }
   try {
     const raw = await req.json();
     const body = raw as PaymentRequestInput;
